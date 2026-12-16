@@ -369,9 +369,9 @@ MathJax.Hub.Register.StartupHook("AsciiMath Jax Ready", function () {
     if (node.caption) {
       title = node.captionedTitle()
     } else if ((sectionNumbering = this._generateSectionNumbering(node))) {
-      title = `${sectionNumbering} ${node.title}`
+      title = `${sectionNumbering} ${node.title ?? ''}`
     } else {
-      title = node.title
+      title = node.title ?? ''
     }
     const id = node.id
     if (docAttrs.sectlinks != null) {
@@ -465,7 +465,7 @@ ${title}<pre${nowrap ? ' class="no-wrap"' : ''}>${content}</pre>
   }
 
   async convert_admonition(node) {
-    const name = node.getAttribute('name')
+    const name = node.getAttribute('name', '')
     const attributes = this._commonHtmlAttributes(
       node.id,
       node.role,
@@ -650,7 +650,7 @@ ${title}${equation}
       node.role,
       node.style
     )
-    return `<${tagName}${attributes}>${node.title}</${tagName}>`
+    return `<${tagName}${attributes}>${node.title ?? ''}</${tagName}>`
   }
 
   async convert_ulist(node) {

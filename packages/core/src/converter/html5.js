@@ -550,18 +550,18 @@ ${await node.converter.convert(node, 'outline')}
         const sectname = node.sectname
         if (sectname === 'chapter') {
           const signifier = docAttrs['chapter-signifier']
-          title = `${signifier != null ? `${signifier} ` : ''}${node.sectnum()} ${node.title}`
+          title = `${signifier != null ? `${signifier} ` : ''}${node.sectnum()} ${node.title ?? ''}`
         } else if (sectname === 'part') {
           const signifier = docAttrs['part-signifier']
-          title = `${signifier != null ? `${signifier} ` : ''}${node.sectnum(null, ':')} ${node.title}`
+          title = `${signifier != null ? `${signifier} ` : ''}${node.sectnum(null, ':')} ${node.title ?? ''}`
         } else {
-          title = `${node.sectnum()} ${node.title}`
+          title = `${node.sectnum()} ${node.title ?? ''}`
         }
       } else {
-        title = `${node.sectnum()} ${node.title}`
+        title = `${node.sectnum()} ${node.title ?? ''}`
       }
     } else {
-      title = node.title
+      title = node.title ?? ''
     }
 
     let idAttr = ''
@@ -604,7 +604,7 @@ ${await node.content()}
 
   async convert_admonition(node) {
     const idAttr = node.id != null ? ` id="${node.id}"` : ''
-    const name = node.getAttribute('name')
+    const name = node.getAttribute('name', '')
     const titleElement = node.hasTitle()
       ? `<div class="title">${node.title}</div>\n`
       : ''
@@ -822,7 +822,7 @@ ${await node.content()}
     const tagName = `h${node.level + 1}`
     const idAttribute = node.id != null ? ` id="${node.id}"` : ''
     const classes = [node.style, node.role].filter((c) => c != null)
-    return `<${tagName}${idAttribute} class="${classes.join(' ')}">${node.title}</${tagName}>`
+    return `<${tagName}${idAttribute} class="${classes.join(' ')}">${node.title ?? ''}</${tagName}>`
   }
 
   async convert_image(node) {

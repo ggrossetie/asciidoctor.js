@@ -11,11 +11,13 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import {
+  Block,
   Extensions,
   Html5Converter,
   Inline,
   List,
   ListItem,
+  Section,
 } from '../src/index.js'
 import {
   Processor,
@@ -915,6 +917,63 @@ describe('Empty attribute values', () => {
         })
         assert.equal(await inline.convert(), output, backend)
       }
+    })
+
+    test('should not output null for a section, a discrete heading or an admonition created without title or name', async () => {
+      const expected = {
+        html5: [
+          '<div class="sect2">\n<h3></h3>\n\n</div>',
+          '<h2 class=""></h2>',
+          '<div class="admonitionblock ">',
+        ],
+        'semantic-html5': [
+          '<section>\n<h3></h3>\n</section>',
+          '<h2></h2>',
+          '<aside class="admonition " role="note">',
+        ],
+        docbook5: [
+          '<>\n<title></title>\n\n</>',
+          '<bridgehead renderas="sect1"></bridgehead>',
+          '<>\n<simpara></simpara>\n</>',
+        ],
+      }
+      for (const [backend, [section, heading, admonition]] of Object.entries(
+        expected
+      )) {
+        for (const icons of [undefined, '', 'font']) {
+          const doc = await documentFromString('== Section\n\nx', {
+            backend,
+            attributes: icons == null ? {} : { icons },
+          })
+          const parent = doc.blocks[0]
+          const output = [
+            await new Section(parent).convert(),
+            await new Block(parent, 'floating_title').convert(),
+            await new Block(parent, 'admonition').convert(),
+          ]
+          assertNoMissingValue(output)
+          assert.equal(output[0], section, backend)
+          assert.equal(output[1], heading, backend)
+          assert.ok(output[2].startsWith(admonition), output[2])
+        }
+      }
+    })
+
+    test('should output empty column width in DocBook if pagewidth is unset', async () => {
+      const output = await convertStringToEmbedded(
+        ':pagewidth!:\n\n[width=80%]\n|===\n|a |b\n|===',
+        { backend: 'docbook5' }
+      )
+      assert.ok(
+        output.includes('<colspec colname="col_1" colwidth="*"/>'),
+        output
+      )
+    })
+
+    test('should not output null for a stem block without style in a man page', async () => {
+      const doc = await documentFromString('x', { backend: 'manpage' })
+      const output = await new Block(doc, 'stem', { source: 'x' }).convert()
+      assert.equal(output, '.sp\nx ()')
     })
 
     test('should output empty primary term in DocBook if index term is empty', async () => {

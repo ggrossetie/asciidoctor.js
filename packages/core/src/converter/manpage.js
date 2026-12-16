@@ -437,7 +437,7 @@ ${this.manify(await node.content(), { whitespace: 'preserve' })}
       equation = equation.slice(open.length, equation.length - close.length)
     }
     result.push(
-      `${this.manify(equation, { whitespace: 'preserve' })} (${style})`
+      `${this.manify(equation, { whitespace: 'preserve' })} (${style ?? ''})`
     )
     return result.join(LF)
   }

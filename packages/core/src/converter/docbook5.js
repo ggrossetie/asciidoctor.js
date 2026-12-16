@@ -162,19 +162,19 @@ export class DocBook5Converter extends ConverterBase {
   }
 
   async convert_section(node) {
-    let tagName = node.sectname
+    let tagName = node.sectname ?? ''
     if (node.document.doctype === 'manpage') {
       tagName = MANPAGE_SECTION_TAGS[tagName] ?? tagName
     }
     const titleEl =
       node.special && (node.hasOption('notitle') || node.hasOption('untitled'))
         ? ''
-        : `<title>${node.title}</title>\n`
+        : `<title>${node.title ?? ''}</title>\n`
     return `<${tagName}${this._commonAttributes(node.id, node.role, node.reftext)}>\n${titleEl}${await node.content()}\n</${tagName}>`
   }
 
   async convert_admonition(node) {
-    const tagName = node.getAttribute('name')
+    const tagName = node.getAttribute('name', '')
     return `<${tagName}${this._commonAttributes(node.id, node.role, node.reftext)}>\n${this._titleTag(node)}${await this._encloseContent(node)}\n</${tagName}>`
   }
 
@@ -270,7 +270,7 @@ export class DocBook5Converter extends ConverterBase {
   }
 
   async convert_floating_title(node) {
-    return `<bridgehead${this._commonAttributes(node.id, node.role, node.reftext)} renderas="sect${node.level}">${node.title}</bridgehead>`
+    return `<bridgehead${this._commonAttributes(node.id, node.role, node.reftext)} renderas="sect${node.level}">${node.title ?? ''}</bridgehead>`
   }
 
   async convert_image(node) {
@@ -503,7 +503,7 @@ export class DocBook5Converter extends ConverterBase {
     result.push(`<tgroup cols="${node.getAttribute('colcount')}">`)
     for (const col of node.columns) {
       result.push(
-        `<colspec colname="col_${col.getAttribute('colnumber')}" colwidth="${col.getAttribute(colWidthKey)}*"/>`
+        `<colspec colname="col_${col.getAttribute('colnumber')}" colwidth="${col.getAttribute(colWidthKey, '')}*"/>`
       )
     }
     for (const [tsec, sectionRows] of node.rows.bySection()) {
